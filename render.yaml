@@ -1,0 +1,55 @@
+# Render Blueprint (Section 8.6): the API as a Docker web service, plus managed Postgres.
+# Put this file at the root of the repository Render deploys from.
+services:
+  - type: web
+    name: agent-api
+    runtime: docker
+    plan: 0.5c-512mb
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    preDeployCommand: python -m agent_api.migrate  # once per deploy, before traffic moves
+    autoDeployTrigger: checksPass
+    numInstances: 2
+    envVars:
+      - key: AGENT_DATABASE_URL
+        fromDatabase:
+          name: agent-db
+          property: connectionString
+      - key: AGENT_API_KEYS  # JSON: {"tenant": "<sha256 hex of its key>"}
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AGENT_CANARY
+        generateValue: true
+      - key: LANGSMITH_TRACING
+        value: "true"
+      - key: LANGSMITH_PROJECT
+        value: agent-api-prod
+      - key: LANGSMITH_API_KEY
+        sync: false
+
+  - type: cron  # exercises every model route, fallbacks included, every 30 minutes
+    name: route-probe
+    runtime: docker
+    schedule: "*/30 * * * *"
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: python -m agent_api.probe
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+databases:
+  - name: agent-db
+    databaseName: agent
+    user: agent
+    plan: 0.1c-256mb
+    region: frankfurt
+    postgresMajorVersion: "17"
+    ipAllowList: []  # private network only: reachable from the web service, not the internet

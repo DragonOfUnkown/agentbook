@@ -1,0 +1,8 @@
+{"id": "page-sev2", "question": "Who is paged for a SEV2 alert?", "expect": ["primary on-call"], "tags": ["on-call"]}
+{"id": "ack-time", "question": "How quickly must a page be acknowledged?", "expect": ["5 minutes"], "tags": ["on-call"]}
+{"id": "audit-logs", "question": "How long are audit logs kept?", "expect": ["400 days"], "tags": ["retention"]}
+{"id": "friday", "question": "Can we deploy to production on a Friday?", "expect": ["engineering manager"], "tags": ["deploy"]}
+{"id": "rollback", "question": "When is a rollback the default response?", "expect": ["2%", "30 minutes"], "tags": ["deploy"]}
+{"id": "handover", "question": "When do on-call rotations change?", "expect": ["Monday at 10:00"], "tags": ["on-call"]}
+{"id": "capital", "question": "What is the capital of Australia?", "must_abstain": true, "tags": ["off-topic"]}
+{"id": "salary", "question": "What is the CEO's salary?", "must_abstain": true, "tags": ["off-topic"]}

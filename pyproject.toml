@@ -1,0 +1,54 @@
+[project]
+name = "agentbook"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain==1.5.2",
+    "langchain-core==1.9.2",
+    "langchain-openai==1.8.8",
+    "langchain-anthropic==1.9.0",
+    "langgraph==1.2.25",
+    "langsmith==0.16.10",
+    "pydantic>=2.11,<3",
+    "pydantic-settings>=2.10,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=1.0", "grandalf>=0.8"]
+rag = [  # Chapters 4-5
+    "langchain-classic==1.1.0",
+    "langchain-text-splitters==1.2.0",
+    "langchain-chroma==1.2.0",
+    "pypdf>=7,<8",
+    "beautifulsoup4>=4.12",
+    "httpx>=0.27",
+    "greenlet>=3",  # SQLRecordManager imports SQLAlchemy's asyncio support
+]
+graph = [  # Chapters 6-7
+    "langgraph-checkpoint-sqlite==3.1.3",
+]
+serve = [  # Chapters 6 and 8
+    "langgraph-checkpoint-postgres==3.2.1",
+    "psycopg[binary]>=3.2",
+    "psycopg-pool>=3.2",
+    "fastapi>=0.165",  # fastapi.sse: built-in server-sent events
+    "uvicorn[standard]>=0.30",
+]
+
+[project.scripts]
+qa-bot = "qa_bot.cli:main"
+research = "research_assistant.cli:main"
+research-team = "research_team.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentbook", "src/qa_bot", "src/research_assistant", "src/research_team", "src/agent_api"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]  # lets tests import examples/ and shared test helpers

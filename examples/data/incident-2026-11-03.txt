@@ -1,0 +1,17 @@
+Incident report: checkout latency, 3 November 2026
+
+Severity: SEV2
+Duration: 47 minutes (14:05 to 14:52 CET)
+
+Summary: A configuration change lowered the connection-pool limit of the payments service from
+50 to 5. Checkout requests queued behind the pool, and p95 latency rose from 300 ms to 9 seconds
+for about 20% of customers.
+
+Detection: The latency alert fired at 14:09 and paged the primary on-call engineer, who
+acknowledged at 14:11.
+
+Resolution: The change was rolled back with deploy rollback payments --to 2026.11.02-3 at 14:41.
+Latency was back to normal by 14:52.
+
+Follow-up: Add a validation rule that rejects pool sizes below 20 for the payments service.
+Owner: platform team. Due: 17 November 2026.

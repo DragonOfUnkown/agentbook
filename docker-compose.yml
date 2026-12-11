@@ -1,0 +1,39 @@
+# The local stack (Section 8.6): Postgres, a one-off migration, then the API on :8000.
+#   docker compose up --build
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent  # local only; Render generates real credentials
+      POSTGRES_DB: agent
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build: .
+    command: ["python", "-m", "agent_api.migrate"]
+    environment:
+      AGENT_DATABASE_URL: postgresql://agent:agent@postgres:5432/agent
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build: .
+    env_file: .env  # provider keys, AGENT_API_KEYS, LangSmith settings
+    environment:
+      AGENT_DATABASE_URL: postgresql://agent:agent@postgres:5432/agent
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

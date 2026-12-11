@@ -1,0 +1,26 @@
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# Local data written by the examples and CLIs
+*.sqlite
+*.sqlite3
+*.db
+.chroma/
+chroma/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
